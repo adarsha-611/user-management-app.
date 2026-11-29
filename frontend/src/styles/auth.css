@@ -1,0 +1,273 @@
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background: #151515;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-brand {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-brand h1 {
+    color: #D6AD60;
+    font-size: 27px;
+    letter-spacing: 2px;
+}
+
+.auth-brand p {
+    color: #D6D3CD;
+    font-size: 12px;
+    margin-top: 8px;
+    letter-spacing: 2px;
+}
+
+.auth-card {
+    background: #F7F5F0;
+    padding: 35px;
+    border-radius: 12px;
+}
+
+.auth-card h2 {
+    color: #151515;
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.auth-description {
+    color: #77736C;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: #292929;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input {
+    padding: 13px;
+    border: 1px solid #D6D3CD;
+    border-radius: 6px;
+    outline: none;
+    font-size: 14px;
+    background: #FFFFFF;
+    color: #151515;
+}
+
+.form-group input:focus {
+    border-color: #D6AD60;
+}
+
+.auth-button {
+    padding: 14px;
+    background: #151515;
+    color: #D6AD60;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.auth-button:hover {
+    background: #292929;
+}
+
+.auth-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 22px;
+    color: #77736C;
+    font-size: 13px;
+}
+
+.auth-link {
+    color: #A77C32;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+.auth-error {
+    background: #FCE8E6;
+    color: #B42318;
+    padding: 11px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.auth-success {
+    background: #E5F4E8;
+    color: #26743A;
+    padding: 11px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 25px 20px;
+    }
+
+    .auth-brand h1 {
+        font-size: 22px;
+    }
+}
+
+/* =================================
+   REGISTRATION PAGE IMPROVEMENTS
+================================= */
+
+.register-container {
+    max-width: 620px;
+    width: 100%;
+}
+
+.register-container .auth-brand {
+    margin-bottom: 16px;
+}
+
+.register-container .auth-brand h1 {
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.register-container .auth-brand p {
+    margin-top: 0;
+    font-size: 11px;
+}
+
+.register-container .auth-card {
+    padding: 25px 30px;
+}
+
+.register-container .auth-card h2 {
+    font-size: 23px;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.register-container .auth-description {
+    text-align: center;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.register-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px 18px;
+}
+
+.register-form .form-group {
+    gap: 5px;
+}
+
+.register-form .form-group label {
+    font-size: 12px;
+}
+
+.register-form .form-group input {
+    width: 100%;
+    padding: 11px 12px;
+    font-size: 13px;
+}
+
+.register-form .auth-button {
+    grid-column: 1 / -1;
+    padding: 12px;
+    margin-top: 2px;
+}
+
+.register-container .auth-footer {
+    margin-top: 14px;
+    font-size: 12px;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 600px) {
+    .register-container {
+        max-width: 440px;
+    }
+
+    .register-container .auth-card {
+        padding: 23px 20px;
+    }
+
+    .register-form {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .register-form .auth-button {
+        grid-column: 1;
+    }
+
+    .register-container .auth-brand h1 {
+        font-size: 21px;
+    }
+}
+
+/* Compact layout for shorter screens */
+
+@media (min-width: 601px) and (max-height: 750px) {
+    .register-container .auth-brand {
+        margin-bottom: 8px;
+    }
+
+    .register-container .auth-brand h1 {
+        font-size: 21px;
+    }
+
+    .register-container .auth-card {
+        padding: 17px 25px;
+    }
+
+    .register-container .auth-description {
+        margin-bottom: 10px;
+    }
+
+    .register-form {
+        gap: 9px 15px;
+    }
+
+    .register-form .form-group input {
+        padding: 9px 12px;
+    }
+
+    .register-container .auth-footer {
+        margin-top: 9px;
+    }
+}
