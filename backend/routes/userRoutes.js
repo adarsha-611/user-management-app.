@@ -13,23 +13,14 @@ import {
     validateChangePassword
 } from "../validations/authValidation.js";
 
-import {
-    getUserProfile,
-    updateUserProfile,
-    changePassword,
-    uploadUserProfileImage
-} from "../controllers/userController.js";
-
 const router = express.Router();
 
-// Get logged-in user profile
 router.get(
     "/profile",
     authenticateUser,
     getUserProfile
 );
 
-// Update logged-in user profile
 router.put(
     "/profile",
     authenticateUser,
@@ -37,7 +28,6 @@ router.put(
     updateUserProfile
 );
 
-// Change logged-in user password
 router.patch(
     "/change-password",
     authenticateUser,

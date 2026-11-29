@@ -1,17 +1,32 @@
+
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import cloudinary from "../config/cloudinary.js";
 
-
 // GET USER PROFILE
 export const getUserProfile = async (req, res) => {
     try {
-        const user = await User.findById(req.user.userId)
+        console.log("========== GET USER PROFILE ==========");
+        console.log("Decoded JWT:", req.user);
+        console.log("JWT User ID:", req.user?.userId);
+
+        const userId = req.user?.userId;
+
+        if (!userId) {
+            return res.status(401).json({
+                message: "User ID missing from authentication token"
+            });
+        }
+
+        const user = await User.findById(userId)
             .select("-password");
+
+        console.log("MongoDB User:", user);
 
         if (!user) {
             return res.status(404).json({
-                message: "User not found"
+                message: "User not found in database",
+                userId
             });
         }
 
@@ -33,9 +48,16 @@ export const getUserProfile = async (req, res) => {
 // UPDATE USER PROFILE
 export const updateUserProfile = async (req, res) => {
     try {
+        const userId = req.user?.userId;
         const { name, email } = req.body;
 
-        const user = await User.findById(req.user.userId);
+        if (!userId) {
+            return res.status(401).json({
+                message: "User ID missing from authentication token"
+            });
+        }
+
+        const user = await User.findById(userId);
 
         if (!user) {
             return res.status(404).json({
@@ -43,10 +65,11 @@ export const updateUserProfile = async (req, res) => {
             });
         }
 
-        // Check whether another user already uses this email
-        if (email && email !== user.email) {
+        if (email && email.trim().toLowerCase() !== user.email) {
+            const normalizedEmail = email.trim().toLowerCase();
+
             const existingUser = await User.findOne({
-                email,
+                email: normalizedEmail,
                 _id: { $ne: user._id }
             });
 
@@ -56,11 +79,11 @@ export const updateUserProfile = async (req, res) => {
                 });
             }
 
-            user.email = email;
+            user.email = normalizedEmail;
         }
 
         if (name) {
-            user.name = name;
+            user.name = name.trim();
         }
 
         await user.save();
@@ -89,9 +112,16 @@ export const updateUserProfile = async (req, res) => {
 // CHANGE PASSWORD
 export const changePassword = async (req, res) => {
     try {
+        const userId = req.user?.userId;
         const { currentPassword, newPassword } = req.body;
 
-        const user = await User.findById(req.user.userId);
+        if (!userId) {
+            return res.status(401).json({
+                message: "User ID missing from authentication token"
+            });
+        }
+
+        const user = await User.findById(userId);
 
         if (!user) {
             return res.status(404).json({
@@ -99,7 +129,6 @@ export const changePassword = async (req, res) => {
             });
         }
 
-        // Verify current password
         const isPasswordMatch = await bcrypt.compare(
             currentPassword,
             user.password
@@ -111,7 +140,6 @@ export const changePassword = async (req, res) => {
             });
         }
 
-        // Hash new password
         const hashedPassword = await bcrypt.hash(newPassword, 10);
 
         user.password = hashedPassword;
@@ -131,11 +159,29 @@ export const changePassword = async (req, res) => {
     }
 };
 
+
+// UPLOAD PROFILE IMAGE
 export const uploadUserProfileImage = async (req, res) => {
     try {
+        const userId = req.user?.userId;
+
+        if (!userId) {
+            return res.status(401).json({
+                message: "User ID missing from authentication token"
+            });
+        }
+
         if (!req.file) {
             return res.status(400).json({
                 message: "Please select an image"
+            });
+        }
+
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.status(404).json({
+                message: "User not found"
             });
         }
 
@@ -156,14 +202,6 @@ export const uploadUserProfileImage = async (req, res) => {
 
             stream.end(req.file.buffer);
         });
-
-        const user = await User.findById(req.user.userId);
-
-        if (!user) {
-            return res.status(404).json({
-                message: "User not found"
-            });
-        }
 
         user.profileImage = uploadResult.secure_url;
 

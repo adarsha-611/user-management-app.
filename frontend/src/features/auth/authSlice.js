@@ -8,9 +8,7 @@ export const loginUser = createAsyncThunk(
     async (credentials, { rejectWithValue }) => {
         try {
             const response = await api.post("/auth/login", credentials);
-
             return response.data;
-
         } catch (error) {
             return rejectWithValue(
                 error.response?.data?.message || "Login failed"
@@ -25,9 +23,7 @@ export const registerUser = createAsyncThunk(
     async (userData, { rejectWithValue }) => {
         try {
             const response = await api.post("/auth/register", userData);
-
             return response.data;
-
         } catch (error) {
             return rejectWithValue(
                 error.response?.data?.message || "Registration failed"
@@ -55,6 +51,12 @@ const authSlice = createSlice({
     initialState,
 
     reducers: {
+        // Update logged-in user information
+        setUser: (state, action) => {
+            state.user = action.payload;
+        },
+
+        // Logout
         logout: (state) => {
             state.user = null;
             state.token = null;
@@ -64,6 +66,7 @@ const authSlice = createSlice({
             localStorage.removeItem("user");
         },
 
+        // Clear authentication errors
         clearAuthError: (state) => {
             state.error = null;
         }
@@ -118,6 +121,11 @@ const authSlice = createSlice({
     }
 });
 
-export const { logout, clearAuthError } = authSlice.actions;
+// Export Redux actions
+export const {
+    logout,
+    clearAuthError,
+    setUser
+} = authSlice.actions;
 
 export default authSlice.reducer;
