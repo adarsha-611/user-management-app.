@@ -14,21 +14,32 @@ function Header({ title }) {
         navigate("/login");
     };
 
+    const initial = user?.email?.charAt(0).toUpperCase() || "U";
+
     return (
         <header className="dashboard-header">
+
             <div>
                 <h2>{title}</h2>
                 <p>Welcome back, {user?.name || "User"}</p>
             </div>
 
             <div className="header-user">
+
                 <div className="user-avatar">
-                    {user?.name?.charAt(0).toUpperCase() || "U"}
+                    {user?.profileImage ? (
+                        <img
+                            src={user.profileImage}
+                            alt="Profile"
+                        />
+                    ) : (
+                        <span>{initial}</span>
+                    )}
                 </div>
 
                 <div className="header-user-info">
-                    <strong>{user?.name}</strong>
-                    <span>{user?.role}</span>
+                    <strong>{user?.name || "User"}</strong>
+                    <span>{user?.role || "user"}</span>
                 </div>
 
                 <button
@@ -37,6 +48,7 @@ function Header({ title }) {
                 >
                     Logout
                 </button>
+
             </div>
         </header>
     );

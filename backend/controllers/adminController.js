@@ -7,58 +7,126 @@ import bcrypt from "bcryptjs";
 
 export const getAdminDashboard = async (req, res) => {
     try {
-        return res.status(200).json({
-            message: "Welcome to Admin Dashboard",
+        // Get total number of users
+        const totalUsers = await User.countDocuments();
+
+        // Get regular users count
+        const regularUsers = await User.countDocuments({
+            role: "user"
+        });
+
+        // Get admin users count
+        const admins = await User.countDocuments({
+            role: "admin"
+        });
+
+        // Get the 5 most recently registered users
+        const recentUsers = await User.find()
+            .select("-password")
+            .sort({ createdAt: -1 })
+            .limit(5);
+
+        res.status(200).json({
+            message: "Admin dashboard data fetched successfully",
+
             admin: {
                 id: req.user.userId,
                 role: req.user.role
-            }
+            },
+
+            stats: {
+                totalUsers,
+                regularUsers,
+                admins
+            },
+
+            recentUsers
         });
 
     } catch (error) {
-        console.error("Admin dashboard error:", error);
-
-        return res.status(500).json({
-            message: "Internal server error"
+        res.status(500).json({
+            message: "Failed to fetch admin dashboard data",
+            error: error.message
         });
     }
-};
+};;
 
 
-// GET ALL USERS / SEARCH USERS
+
 export const getAllUsers = async (req, res) => {
     try {
-        const { search } = req.query;
+        const search = req.query.search?.trim() || "";
+
+        const requestedPage = Math.max(
+            1,
+            parseInt(req.query.page, 10) || 1
+        );
+
+        const limit = 6;
 
         let filter = {};
 
         if (search) {
+            const safeSearch = search.replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
             filter = {
                 $or: [
-                    { name: { $regex: search, $options: "i" } },
-                    { email: { $regex: search, $options: "i" } }
+                    { name: { $regex: safeSearch, $options: "i" } },
+                    { email: { $regex: safeSearch, $options: "i" } }
                 ]
             };
         }
 
+        // Get total matching users
+        const totalUsers = await User.countDocuments(filter);
+
+        // Calculate total pages
+        const totalPages = Math.max(
+            1,
+            Math.ceil(totalUsers / limit)
+        );
+
+        // Prevent requesting a page beyond the available pages
+        const currentPage = Math.min(requestedPage, totalPages);
+
+        // Calculate how many users to skip
+        const skip = (currentPage - 1) * limit;
+
+        // Fetch users for the current page
         const users = await User.find(filter)
             .select("-password")
-            .sort({ createdAt: -1 });
+            .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(limit);
 
-        return res.status(200).json({
-            message: "Users fetched successfully",
-            count: users.length,
-            users
-        });
+        return res
+            .status(200)
+            .set("Cache-Control", "no-store")
+            .json({
+                message: "Users fetched successfully",
+                users,
+                pagination: {
+                    currentPage,
+                    totalPages,
+                    totalUsers,
+                    limit
+                }
+            });
 
     } catch (error) {
         console.error("Get users error:", error);
 
         return res.status(500).json({
-            message: "Internal server error"
+            message: "Failed to fetch users",
+            error: error.message
         });
     }
 };
+
+
 
 
 
